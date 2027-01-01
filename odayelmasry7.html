@@ -1,0 +1,287 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#07111f">
+<title>JACK SMART</title>
+<style>
+:root{--glass:rgba(255,255,255,.105);--line:rgba(255,255,255,.2);--txt:#f7f9ff;--muted:#b9c5d7;--accent:#9bd8ff}
+*{box-sizing:border-box} html,body{margin:0;width:100%;min-height:100%;overflow-x:hidden;overflow-y:auto;background:#07111f;color:var(--txt);font-family:Tahoma,Arial,sans-serif}
+body{background:linear-gradient(120deg,rgba(3,12,27,.78),rgba(5,16,30,.42)),url('https://images.unsplash.com/photo-1470770841072-f978cf4d019e?auto=format&fit=crop&w=2200&q=85') center/cover fixed}
+body:before{content:"";position:fixed;inset:0;background:radial-gradient(circle at 15% 20%,rgba(91,160,210,.24),transparent 32%),linear-gradient(0deg,rgba(3,9,19,.62),transparent 65%);pointer-events:none}
+button,a,input{font:inherit}button{color:inherit;cursor:pointer}
+.app{position:relative;min-height:100vh;padding:3.2vh 4vw;display:flex;flex-direction:column;gap:2.2vh}
+.top{display:flex;align-items:center;justify-content:space-between;gap:2vw}
+.brand{font-size:clamp(22px,2.5vw,38px);font-weight:800;letter-spacing:2px;text-shadow:0 3px 20px #000}
+.brand span{color:#9bd8ff}.top-right{display:flex;align-items:center;gap:1.2vw;color:var(--muted);font-size:clamp(13px,1.2vw,18px)}
+.glass{background:var(--glass);border:1px solid var(--line);backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);box-shadow:0 12px 36px rgba(0,0,0,.18)}
+.hero{display:grid;grid-template-columns:1.15fr .85fr;gap:1.5vw;min-height:25vh}
+.clock-card,.prayer-card{border-radius:26px;padding:2.5vh 2.4vw;display:flex;flex-direction:column;justify-content:center}
+.clock{font-size:clamp(48px,7vw,104px);font-weight:700;letter-spacing:2px;line-height:1.05;direction:ltr;text-align:right;text-shadow:0 4px 25px #0005}
+.date{font-size:clamp(15px,1.5vw,22px);color:#e2eafa;margin-top:1.2vh;line-height:1.7}
+.card-label{font-size:clamp(13px,1.2vw,18px);color:var(--muted);margin-bottom:1vh}
+.prayer-head{display:flex;justify-content:space-between;align-items:center;font-size:clamp(18px,1.8vw,27px);font-weight:bold}
+.next-prayer{font-size:clamp(24px,3vw,43px);margin:1.3vh 0 .5vh}
+.countdown{font-size:clamp(16px,1.5vw,22px);color:#d7e9ff}
+.prayer-list{display:flex;gap:.6vw;margin-top:1.8vh;flex-wrap:wrap}
+.pill{padding:.65vh .9vw;border-radius:12px;background:rgba(255,255,255,.1);font-size:clamp(11px,1vw,15px);color:#eaf2ff}
+.section-title{font-size:clamp(17px,1.7vw,25px);font-weight:bold;margin:0 0 1vh}
+.tiles{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:1.1vw}
+.tile{min-height:12vh;border-radius:20px;text-decoration:none;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1vh;padding:1.2vh .7vw;border:1px solid var(--line);background:rgba(255,255,255,.12);backdrop-filter:blur(18px);transition:.18s;outline:none}
+.tile:hover,.tile:focus-visible,.tile.selected{transform:translateY(-3px) scale(1.025);background:rgba(255,255,255,.23);border-color:rgba(190,230,255,.8);box-shadow:0 0 0 3px rgba(150,210,255,.2),0 12px 32px #0004}
+.logo{width:clamp(42px,4.2vw,62px);height:clamp(42px,4.2vw,62px);border-radius:16px;display:grid;place-items:center;font-size:clamp(21px,2.4vw,34px);font-weight:bold;background:rgba(255,255,255,.16)}
+.tile strong{font-size:clamp(12px,1.2vw,17px);font-weight:600}
+.netflix .logo{background:#e50914}.youtube .logo{background:#fff;color:#e62117}.google .logo{background:#fff;color:#4285f4}.prime .logo{background:#172c49}.spotify .logo{background:#1db954;color:#071b0d}.browser .logo{background:#3178d4}
+.bottom{display:flex;align-items:center;justify-content:space-between;gap:2vw;margin-top:auto;color:var(--muted);font-size:clamp(11px,1vw,15px)}
+.bottom button,.small-btn{border:1px solid var(--line);background:var(--glass);border-radius:12px;padding:.8vh 1vw}
+#status{max-width:60%;text-align:left}
+.ambient{position:fixed;inset:0;z-index:5;display:none;background:#06111c center/cover no-repeat}
+.ambient.show{display:block}.ambient .ambient-clock{position:absolute;bottom:7vh;right:6vw;padding:2vh 2vw;border-radius:22px;background:rgba(0,0,0,.22);backdrop-filter:blur(10px);font-size:clamp(28px,4vw,60px)}
+.ambient .ambient-date{font-size:clamp(13px,1.4vw,20px);color:#e5edf7}
+.modal{position:fixed;inset:0;z-index:8;display:none;place-items:center;background:rgba(0,0,0,.55);padding:3vw}
+.modal.show{display:grid}.panel{width:min(720px,90vw);max-height:85vh;overflow:auto;border-radius:24px;padding:26px}
+.panel h2{margin-top:0}.panel label{display:block;margin:14px 0 7px;color:#dce8f7}.panel input{width:100%;padding:12px;border-radius:10px;border:1px solid #789;background:#101d30;color:white}.actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:18px}.actions button{padding:11px 18px;border-radius:12px;border:1px solid var(--line);background:#244363}
+.note{font-size:13px;color:#b9c5d7;line-height:1.7}
+
+/* JACK SMART enhanced colorful app tiles and Quran/audio center */
+.tile{background:linear-gradient(145deg,rgba(255,255,255,.18),rgba(10,20,45,.72));border:1px solid rgba(255,255,255,.34);box-shadow:0 8px 22px rgba(0,0,0,.25)}
+.tile .logo{width:clamp(48px,4.8vw,72px);height:clamp(48px,4.8vw,72px);font-size:clamp(25px,2.8vw,40px);border:2px solid rgba(255,255,255,.45);box-shadow:0 5px 16px #0005}
+.tile strong{color:#fff;text-shadow:0 2px 5px #000;font-weight:800}
+.tile:nth-child(4n+1) .logo{background:linear-gradient(145deg,#ff3d4f,#a90026);color:white}
+.tile:nth-child(4n+2) .logo{background:linear-gradient(145deg,#36a5ff,#1747c9);color:white}
+.tile:nth-child(4n+3) .logo{background:linear-gradient(145deg,#22d58a,#08744b);color:white}
+.tile:nth-child(4n) .logo{background:linear-gradient(145deg,#b56cff,#5626b5);color:white}
+.netflix .logo{background:#e50914!important}.youtube .logo{background:#fff!important;color:#e62117!important}.google .logo{background:#fff!important;color:#4285f4!important}.prime .logo{background:#172c49!important}.spotify .logo{background:#1db954!important;color:#071b0d!important}.browser .logo{background:#3178d4!important}
+.media-section{display:grid;grid-template-columns:1.1fr .9fr;gap:1.2vw;margin-top:1vh}
+.media-card{border-radius:22px;padding:18px;background:linear-gradient(145deg,rgba(8,30,65,.92),rgba(10,16,38,.88));border:1px solid rgba(255,255,255,.28);box-shadow:0 10px 28px #0005}
+.media-card h2{margin:0 0 12px;font-size:clamp(19px,1.8vw,28px);color:#ffe27a}
+.surah-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.surah-item,.voice-item{border:1px solid rgba(255,255,255,.22);border-radius:15px;background:rgba(255,255,255,.09);padding:12px;display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.surah-item strong,.voice-item strong{font-size:clamp(14px,1.2vw,18px);color:#fff}
+.media-btn,.file-label{border:0;border-radius:11px;padding:9px 13px;background:linear-gradient(135deg,#ffc928,#ff8a00);color:#172033;font-weight:800;cursor:pointer}
+.file-label input{display:none}
+.voice-list{display:grid;gap:9px}
+.voice-item{justify-content:space-between}
+.voice-name{display:flex;flex-direction:column;gap:5px;min-width:130px;flex:1}
+.voice-name input{max-width:190px;background:#0b1a34;border:1px solid #789;border-radius:8px;padding:7px;color:white}
+.voice-controls{display:flex;gap:7px;align-items:center;flex-wrap:wrap}
+.voice-controls input{max-width:190px;color:#dce8f7;font-size:12px}
+.voice-controls button{border:0;border-radius:9px;padding:8px 11px;background:#1685e8;color:white;font-weight:bold}
+#customSurahs{display:grid;gap:8px;margin-top:10px}
+.audio-note{color:#c6d6ed;font-size:12px;line-height:1.6;margin:10px 0 0}
+@media(max-width:900px){.media-section{grid-template-columns:1fr}.app{min-height:100vh}.tiles{grid-template-columns:repeat(5,minmax(0,1fr))}}
+@media(orientation:portrait){.app{min-width:900px;transform-origin:top left}.media-section{grid-template-columns:1.1fr .9fr}}
+
+@media(max-width:900px){.app{padding:2vh 3vw;gap:1.5vh}.hero{grid-template-columns:1fr 1fr}.tiles{grid-template-columns:repeat(5,1fr);gap:.7vw}.tile{min-height:11vh}.clock{font-size:clamp(42px,8vw,70px)}}
+@media(orientation:portrait){.app{min-width:900px;transform-origin:top left}.tiles{grid-template-columns:repeat(5,1fr)}} 
+.game-modal{position:fixed;inset:0;z-index:10;display:none;place-items:center;background:rgba(2,8,18,.82);padding:2vw}
+.game-modal.show{display:grid}.game-panel{width:min(850px,94vw);min-height:65vh;border-radius:26px;padding:24px;text-align:center}
+.game-panel h2{font-size:clamp(24px,3vw,40px);margin:4px 0 14px}.game-board{display:grid;gap:12px;justify-content:center;margin:18px auto}
+.memory-board{grid-template-columns:repeat(4, minmax(65px,105px))}.game-cell{height:clamp(65px,10vh,105px);border:1px solid var(--line);border-radius:16px;background:rgba(255,255,255,.13);font-size:clamp(24px,3vw,42px)}
+.xo-board{grid-template-columns:repeat(3, minmax(85px,130px))}.game-cell:focus-visible,.game-cell:hover{outline:3px solid #9bd8ff;background:rgba(255,255,255,.25)}
+.game-actions{display:flex;justify-content:center;gap:12px;flex-wrap:wrap}.game-actions button{border:1px solid var(--line);background:#244363;border-radius:12px;padding:12px 20px}
+
+</style>
+</head>
+<body>
+<div class="app" id="main">
+  <header class="top">
+    <div class="brand">JACK <span>SMART</span></div>
+    <div class="top-right"><span id="weather">دمنهور · مصر</span><span>✦</span><span id="topDate"></span></div>
+  </header>
+  <section class="hero">
+    <div class="clock-card glass">
+      <div class="card-label">الوقت الآن</div>
+      <div class="clock" id="clock">--:--</div>
+      <div class="date" id="dates">جاري تحميل التاريخ...</div>
+    </div>
+    <div class="prayer-card glass">
+      <div class="prayer-head"><span>🕌 مواقيت الصلاة</span><span id="prayerCity">دمنهور</span></div>
+      <div class="next-prayer" id="nextPrayer">جاري تحميل المواقيت</div>
+      <div class="countdown" id="countdown">سيتم تحديث المواقيت عبر الإنترنت</div>
+      <div class="prayer-list" id="prayerList"></div>
+    </div>
+  </section>
+  <section>
+    <h2 class="section-title">تطبيقاتك ومواقعك</h2>
+    <div class="tiles" id="tiles">
+      <a class="tile netflix" href="https://www.netflix.com/" target="_blank"><span class="logo">N</span><strong>Netflix</strong></a>
+      <a class="tile google" href="https://www.google.com/" target="_blank"><span class="logo">G</span><strong>Google</strong></a>
+      <a class="tile youtube" href="https://www.youtube.com/" target="_blank"><span class="logo">▶</span><strong>YouTube</strong></a>
+      <a class="tile prime" href="https://www.primevideo.com/" target="_blank"><span class="logo">▶</span><strong>Prime Video</strong></a>
+      <a class="tile spotify" href="https://open.spotify.com/" target="_blank"><span class="logo">♫</span><strong>Spotify</strong></a>
+      <a class="tile browser" href="https://www.shahid.net/" target="_blank"><span class="logo">ش</span><strong>شاهد</strong></a>
+      <a class="tile" href="https://www.watchit.com/" target="_blank"><span class="logo">W</span><strong>WATCH IT</strong></a>
+      <a class="tile" href="https://www.disneyplus.com/" target="_blank"><span class="logo">D+</span><strong>Disney+</strong></a>
+      <a class="tile" href="https://www.twitch.tv/" target="_blank"><span class="logo">▣</span><strong>Twitch</strong></a>
+      <a class="tile" href="https://www.wikipedia.org/" target="_blank"><span class="logo">W</span><strong>Wikipedia</strong></a>
+      <a class="tile" href="https://www.google.com/maps" target="_blank"><span class="logo">📍</span><strong>خرائط Google</strong></a>
+      <a class="tile" href="https://www.accuweather.com/" target="_blank"><span class="logo">☀</span><strong>الطقس</strong></a>
+      <button class="tile game-tile" id="memoryOpen"><span class="logo">🧠</span><strong>لعبة الذاكرة</strong></button>
+      <button class="tile game-tile" id="xoOpen"><span class="logo">⭕</span><strong>إكس أو</strong></button>
+      <button class="tile" id="addSite"><span class="logo">＋</span><strong>إضافة موقع</strong></button>
+    </div>
+  </section>
+  <section class="media-section">
+    <div class="media-card">
+      <h2>📖 القرآن الكريم</h2>
+      <div class="surah-grid">
+        <div class="surah-item"><span style="font-size:30px">🕌</span><div style="flex:1"><strong>سورة الكهف</strong><div class="audio-note">تلاوة الشيخ ياسر الدوسري — أضف ملف الصوت الخاص بك</div></div><label class="file-label">اختيار الصوت<input type="file" accept="audio/*" data-surah="kahf"></label><button class="media-btn" data-play-surah="kahf">▶ تشغيل</button></div>
+        <div class="surah-item"><span style="font-size:30px">📗</span><div style="flex:1"><strong>سورة البقرة</strong><div class="audio-note">تلاوة الشيخ ياسر الدوسري — أضف ملف الصوت الخاص بك</div></div><label class="file-label">اختيار الصوت<input type="file" accept="audio/*" data-surah="baqarah"></label><button class="media-btn" data-play-surah="baqarah">▶ تشغيل</button></div>
+      </div>
+      <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:12px"><input id="newSurahName" placeholder="اسم السورة الجديدة" style="flex:1;min-width:130px;padding:10px;border-radius:10px;background:#0b1a34;color:white;border:1px solid #789"><label class="file-label">اختيار ملف MP3<input id="newSurahFile" type="file" accept="audio/*"></label><button class="media-btn" id="addSurah">＋ إضافة سورة</button></div>
+      <div id="customSurahs"></div>
+      <p class="audio-note">ملحوظة: ملفات التلاوة لا تأتي مرفقة داخل الصفحة؛ اختر ملفات الصوت من جهازك. ملفاتك المختارة تعمل خلال جلسة المتصفح الحالية.</p>
+    </div>
+    <div class="media-card">
+      <h2>🔊 أصوات الأذان — اختر من خمسة أصوات</h2>
+      <div class="voice-list" id="adhanVoices"></div>
+      <p class="audio-note">اكتب اسم الشيخ، ثم اختر ملف الأذان الخاص به. يمكنك الاستماع لكل صوت واختيار الصوت المفضل.</p>
+    </div>
+  </section>
+  <footer class="bottom">
+    <div>استخدم أسهم الريموت للتنقل و OK للفتح</div>
+    <div id="status">JACK SMART · إصدار تجريبي</div>
+    <button id="settingsBtn">⚙ الإعدادات</button>
+  </footer>
+</div>
+<div class="ambient" id="ambient">
+  <div class="ambient-clock"><div id="ambientTime"></div><div class="ambient-date" id="ambientDate"></div></div>
+</div>
+<div class="modal" id="modal">
+  <div class="panel glass">
+    <h2>إعدادات JACK SMART</h2>
+    <label for="adhanFile">ملف الأذان الكامل (MP3 أو WAV)</label>
+    <input id="adhanFile" type="file" accept="audio/*">
+    <p class="note">اختر ملف أذان محفوظاً على جهازك. المتصفح لا يأتي بتسجيل أذان مرفق، وقد يحتاج السماح بالصوت بعد أول تفاعل. سيعمل التنبيه فقط عندما تكون الصفحة مفتوحة والتلفزيون يعمل.</p>
+    <label for="ambientDelay">تشغيل خلفيات الطبيعة بعد عدم الاستخدام (دقائق)</label>
+    <input id="ambientDelay" type="number" min="1" max="120" value="5">
+    <label for="customName">اسم المدينة المعروض</label>
+    <input id="customName" value="دمنهور">
+    <div class="actions"><button id="saveSettings">حفظ</button><button id="closeSettings">إغلاق</button><button id="exitAmbient">إيقاف الخلفيات</button></div>
+    <p class="note">مواقيت الصلاة تُطلب من خدمة مواقيت عبر الإنترنت، وقد تختلف بضع دقائق عن الجهة المحلية المعتمدة. راجع التوقيت المحلي قبل الاعتماد على التنبيه.</p>
+  </div>
+</div>
+<audio id="adhanAudio" preload="none"></audio>
+<audio id="mediaAudio" preload="none"></audio>
+<script>
+const $=id=>document.getElementById(id);
+const prayerNames={Fajr:"الفجر",Sunrise:"الشروق",Dhuhr:"الظهر",Asr:"العصر",Maghrib:"المغرب",Isha:"العشاء"};
+let adhanObjectUrl=null, prayerTimes=null, lastPrayerKey="", lastActivity=Date.now(), ambientOn=false, audioReady=false;
+const fmtTime=d=>new Intl.DateTimeFormat('ar-EG',{hour:'2-digit',minute:'2-digit',hour12:true}).format(d);
+function updateClock(){
+ const now=new Date();
+ $('clock').textContent=new Intl.DateTimeFormat('en-GB',{hour:'2-digit',minute:'2-digit',second:'2-digit',hour12:false}).format(now);
+ const g=new Intl.DateTimeFormat('ar-EG',{weekday:'long',year:'numeric',month:'long',day:'numeric'}).format(now);
+ let h='';try{h=new Intl.DateTimeFormat('ar-EG-u-ca-islamic', {year:'numeric',month:'long',day:'numeric'}).format(now)}catch(e){}
+ $('dates').textContent='الميلادي: '+g+'  ·  الهجري: '+h;
+ $('topDate').textContent=new Intl.DateTimeFormat('ar-EG',{day:'numeric',month:'short'}).format(now);
+ $('ambientTime').textContent=fmtTime(now);$('ambientDate').textContent=g+' · '+h;
+}
+updateClock();setInterval(updateClock,1000);
+async function loadPrayerTimes(){
+ try{
+  const url='https://api.aladhan.com/v1/timingsByCity?city=Damanhur&country=Egypt&method=5';
+  const res=await fetch(url);if(!res.ok)throw Error('network');
+  const json=await res.json();prayerTimes=json.data.timings;
+  const order=['Fajr','Dhuhr','Asr','Maghrib','Isha'];
+  $('prayerList').innerHTML=order.map(k=>`<span class="pill">${prayerNames[k]} ${prayerTimes[k]}</span>`).join('');
+  $('status').textContent='تم تحميل مواقيت الصلاة · دمنهور';
+  updateNextPrayer();
+ }catch(e){$('nextPrayer').textContent='تعذر تحميل المواقيت';$('countdown').textContent='تحقق من اتصال الإنترنت ثم أعد فتح الصفحة';$('status').textContent='المواقيت تحتاج اتصال إنترنت';}
+}
+function parseToday(t){const m=t.match(/(\d{1,2}):(\d{2})/);const d=new Date();d.setHours(+m[1],+m[2],0,0);return d}
+function updateNextPrayer(){
+ if(!prayerTimes)return;
+ const now=new Date(), order=['Fajr','Dhuhr','Asr','Maghrib','Isha'];let next=order.map(k=>({k,t:parseToday(prayerTimes[k])})).find(x=>x.t>now);
+ if(!next){$('nextPrayer').textContent='صلاة الفجر غداً';$('countdown').textContent='انتهت مواقيت اليوم';return}
+ $('nextPrayer').textContent='الصلاة القادمة: '+prayerNames[next.k];
+ let sec=Math.max(0,Math.floor((next.t-now)/1000)),h=Math.floor(sec/3600),m=Math.floor(sec%3600/60),s=sec%60;
+ $('countdown').textContent=`متبقي ${h} ساعة و ${m} دقيقة و ${s} ثانية`;
+ const key=new Date().toDateString()+next.k;
+ if(sec===0&&lastPrayerKey!==key){lastPrayerKey=key;playAdhan()}
+}
+setInterval(updateNextPrayer,1000);loadPrayerTimes();setInterval(loadPrayerTimes,6*60*60*1000);
+async function playAdhan(){const chosen=voiceUrls[selectedVoice];const a=$('adhanAudio');if(chosen){a.src=chosen}else if(!a.src){$('status').textContent='حان وقت الصلاة · أضف ملف الأذان أولاً';return}a.currentTime=0;a.play().catch(()=>{$('status').textContent='اضغط OK مرة للسماح بتشغيل صوت الأذان'})}
+function setAmbient(on){ambientOn=on;$('ambient').classList.toggle('show',on);if(on){document.body.style.backgroundImage="linear-gradient(120deg,rgba(3,12,27,.15),rgba(5,16,30,.12)),url('https://images.unsplash.com/photo-1441974231531-c6227db76b6e?auto=format&fit=crop&w=2200&q=85')"}else{document.body.style.backgroundImage=""}}
+function activity(){lastActivity=Date.now();if(ambientOn)setAmbient(false)}
+['keydown','mousemove','click','touchstart'].forEach(e=>document.addEventListener(e,activity,{passive:true}));
+setInterval(()=>{const mins=Math.max(1,Math.min(120,Number($('ambientDelay').value)||5));if(Date.now()-lastActivity>mins*60000&&!ambientOn)setAmbient(true)},5000);
+$('settingsBtn').onclick=()=>{$('modal').classList.add('show');activity()};
+$('closeSettings').onclick=()=>$('modal').classList.remove('show');
+$('exitAmbient').onclick=()=>{setAmbient(false);$('modal').classList.remove('show')};
+$('saveSettings').onclick=async()=>{const f=$('adhanFile').files[0];if(f){try{await saveMedia('general-adhan',f);$('adhanAudio').src=URL.createObjectURL(f)}catch(e){alert('تعذر حفظ ملف الأذان؛ تحقق من مساحة التخزين.')}} $('prayerCity').textContent=$('customName').value||'دمنهور';localStorage.setItem('jackCity',$('customName').value||'دمنهور');$('modal').classList.remove('show');$('status').textContent='تم حفظ الإعدادات على هذا الجهاز'};
+// Persistent local audio storage (IndexedDB): survives closing/reopening the browser.
+const DB_NAME='jack-smart-media', DB_VERSION=1, STORE='media';
+function openMediaDB(){return new Promise((resolve,reject)=>{const req=indexedDB.open(DB_NAME,DB_VERSION);req.onupgradeneeded=()=>{const db=req.result;if(!db.objectStoreNames.contains(STORE))db.createObjectStore(STORE)};req.onsuccess=()=>resolve(req.result);req.onerror=()=>reject(req.error)})}
+async function saveMedia(key, value){const db=await openMediaDB();return new Promise((resolve,reject)=>{const tx=db.transaction(STORE,'readwrite');tx.objectStore(STORE).put(value,key);tx.oncomplete=()=>{db.close();resolve()};tx.onerror=()=>{db.close();reject(tx.error)}})}
+async function getMedia(key){const db=await openMediaDB();return new Promise((resolve,reject)=>{const tx=db.transaction(STORE,'readonly'),req=tx.objectStore(STORE).get(key);req.onsuccess=()=>{db.close();resolve(req.result)};req.onerror=()=>{db.close();reject(req.error)}})}
+async function deleteMedia(key){const db=await openMediaDB();return new Promise((resolve,reject)=>{const tx=db.transaction(STORE,'readwrite');tx.objectStore(STORE).delete(key);tx.oncomplete=()=>{db.close();resolve()};tx.onerror=()=>{db.close();reject(tx.error)}})}
+function setAudioSource(audio, blob){const url=URL.createObjectURL(blob);audio.src=url;audio.onended=()=>URL.revokeObjectURL(url)}
+let voiceUrls=Array(5).fill(null), selectedVoice=Number(localStorage.getItem('jackSelectedVoice')||0);
+const voiceNames=['الشيخ الأول','الشيخ الثاني','الشيخ الثالث','الشيخ الرابع','الشيخ الخامس'];
+async function renderAdhanVoices(){
+ $('adhanVoices').innerHTML='';
+ for(let i=0;i<5;i++){
+  const savedName=localStorage.getItem('jackVoiceName'+i);if(savedName)voiceNames[i]=savedName;
+  const savedBlob=await getMedia('adhan-'+i).catch(()=>null);if(savedBlob)voiceUrls[i]=URL.createObjectURL(savedBlob);
+  const row=document.createElement('div');row.className='voice-item';
+  const info=document.createElement('div');info.className='voice-name';const label=document.createElement('strong');label.textContent=`${i+1}. ${voiceNames[i]}${savedBlob?' ✓':''}`;
+  const nameInput=document.createElement('input');nameInput.value=voiceNames[i];nameInput.setAttribute('aria-label','اسم الشيخ');nameInput.onchange=()=>{voiceNames[i]=nameInput.value.trim()||`الشيخ ${i+1}`;localStorage.setItem('jackVoiceName'+i,voiceNames[i]);label.textContent=`${i+1}. ${voiceNames[i]}${voiceUrls[i]?' ✓':''}`};info.append(label,nameInput);
+  const controls=document.createElement('div');controls.className='voice-controls';const file=document.createElement('input');file.type='file';file.accept='audio/*';file.setAttribute('aria-label','ملف الأذان');
+  file.onchange=async()=>{const f=file.files[0];if(!f)return;try{await saveMedia('adhan-'+i,f);if(voiceUrls[i])URL.revokeObjectURL(voiceUrls[i]);voiceUrls[i]=URL.createObjectURL(f);label.textContent=`${i+1}. ${voiceNames[i]} ✓`;$('status').textContent='تم حفظ ملف الأذان على هذا الجهاز'}catch(e){alert('تعذر حفظ الملف. قد تكون مساحة التخزين غير كافية.')}};
+  const play=document.createElement('button');play.textContent='▶ استماع';play.onclick=()=>{if(!voiceUrls[i]){alert('اختر ملف الأذان لهذا الشيخ أولاً');return}const a=$('mediaAudio');a.src=voiceUrls[i];a.play().catch(()=>alert('تعذر تشغيل الملف'))};
+  const choose=document.createElement('button');choose.textContent=selectedVoice===i?'✓ الصوت المعتمد':'اعتماد للأذان';choose.onclick=()=>{selectedVoice=i;localStorage.setItem('jackSelectedVoice',String(i));document.querySelectorAll('#adhanVoices .voice-controls button[data-select]').forEach(b=>b.textContent='اعتماد للأذان');choose.textContent='✓ الصوت المعتمد';$('status').textContent='تم اعتماد صوت '+voiceNames[i]+' للأذان التلقائي'};choose.dataset.select='1';
+  const chooseFile=document.createElement('label');chooseFile.className='file-label';chooseFile.textContent='اختيار الملف';chooseFile.append(file);controls.append(chooseFile,play,choose);row.append(info,controls);$('adhanVoices').append(row);
+ }
+}
+const surahFiles={};
+async function restoreSurahs(){
+ for(const input of document.querySelectorAll('[data-surah]')){const key=input.dataset.surah;const blob=await getMedia('surah-'+key).catch(()=>null);if(blob)surahFiles[key]=URL.createObjectURL(blob);input.addEventListener('change',async()=>{const f=input.files[0];if(!f)return;try{await saveMedia('surah-'+key,f);if(surahFiles[key])URL.revokeObjectURL(surahFiles[key]);surahFiles[key]=URL.createObjectURL(f);$('status').textContent='تم حفظ ملف التلاوة'}catch(e){alert('تعذر حفظ ملف التلاوة؛ تحقق من مساحة التخزين.')}})}
+ for(const btn of document.querySelectorAll('[data-play-surah]'))btn.onclick=()=>{const key=btn.dataset.playSurah;if(!surahFiles[key]){alert('اختر ملف التلاوة لهذه السورة أولاً');return}const a=$('mediaAudio');a.src=surahFiles[key];a.play().catch(()=>alert('تعذر تشغيل الملف'))};
+ const custom=await getMedia('custom-surahs').catch(()=>[]);(custom||[]).forEach(item=>addCustomSurah(item.name,item.blob,false));
+}
+function addCustomSurah(name,blob,save=true){const row=document.createElement('div');row.className='surah-item';const title=document.createElement('strong');title.textContent=name;const play=document.createElement('button');play.className='media-btn';play.textContent='▶ تشغيل';const url=URL.createObjectURL(blob);play.onclick=()=>{$('mediaAudio').src=url;$('mediaAudio').play().catch(()=>alert('تعذر تشغيل الملف'))};const remove=document.createElement('button');remove.className='media-btn';remove.textContent='حذف';remove.onclick=async()=>{row.remove();URL.revokeObjectURL(url);const all=await getMedia('custom-surahs').catch(()=>[]);const next=(all||[]).filter(x=>x.name!==name);await saveMedia('custom-surahs',next)};row.append(title,play,remove);$('customSurahs').append(row)}
+$('addSurah').onclick=async()=>{const name=$('newSurahName').value.trim(),f=$('newSurahFile').files[0];if(!name||!f){alert('اكتب اسم السورة واختر ملفها الصوتي');return}try{const all=await getMedia('custom-surahs').catch(()=>[]);await saveMedia('custom-surahs',[...(all||[]).filter(x=>x.name!==name),{name,blob:f}]);addCustomSurah(name,f,false);$('newSurahName').value='';$('newSurahFile').value='';$('status').textContent='تم حفظ السورة وملفها الصوتي'}catch(e){alert('تعذر حفظ السورة. قد تكون مساحة التخزين غير كافية.')}};
+(async()=>{await renderAdhanVoices();await restoreSurahs();const general=await getMedia('general-adhan').catch(()=>null);if(general){const a=$('adhanAudio');a.src=URL.createObjectURL(general)} })();
+document.addEventListener('keydown',e=>{if(e.key==='Escape'||e.key==='Backspace'){$('modal').classList.remove('show');setAmbient(false)}});
+</script>
+
+<div class="game-modal" id="gameModal"><div class="game-panel glass">
+ <h2 id="gameTitle">لعبة JACK SMART</h2><div id="gameInfo">استخدم الأسهم وOK من الريموت</div>
+ <div class="game-board" id="gameBoard"></div>
+ <div class="game-actions"><button id="gameRestart">إعادة اللعب</button><button id="gameClose">رجوع للرئيسية</button></div>
+</div></div>
+<script>
+let gameMode='', memValues=[], memOpen=[], memDone=[], xoTurn='X', xoCells=Array(9).fill(''), focusIndex=0;
+const modal=$('gameModal'), board=$('gameBoard');
+function showGame(mode){activity();gameMode=mode;modal.classList.add('show');if(mode==='memory')startMemory();else startXO()}
+function startMemory(){
+ $('gameTitle').textContent='🧠 لعبة الذاكرة';$('gameInfo').textContent='اعثر على الأزواج المتطابقة. استخدم الأسهم و OK.';
+ memValues=['🍎','🚗','⚽','⭐','🍎','🚗','⚽','⭐'].sort(()=>Math.random()-.5);memOpen=[];memDone=[];board.className='game-board memory-board';drawMemory();
+}
+function drawMemory(){board.innerHTML='';memValues.forEach((v,i)=>{const b=document.createElement('button');b.className='game-cell';b.textContent=memDone.includes(i)||memOpen.includes(i)?v:'؟';b.onclick=()=>flipMemory(i);board.appendChild(b)});focusIndex=0;focusGameCell()}
+function flipMemory(i){if(memDone.includes(i)||memOpen.includes(i)||memOpen.length===2)return;memOpen.push(i);drawMemory();if(memOpen.length===2){if(memValues[memOpen[0]]===memValues[memOpen[1]]){memDone.push(...memOpen);memOpen=[];if(memDone.length===8)$('gameInfo').textContent='أحسنت! فزت 🎉';drawMemory()}else setTimeout(()=>{memOpen=[];drawMemory()},850)}}
+function startXO(){xoCells=Array(9).fill('');xoTurn='X';$('gameTitle').textContent='⭕ لعبة إكس أو';$('gameInfo').textContent='لاعب X يبدأ، ثم O. العبوا بالتناوب.';board.className='game-board xo-board';drawXO()}
+function drawXO(){board.innerHTML='';xoCells.forEach((v,i)=>{const b=document.createElement('button');b.className='game-cell';b.textContent=v||' ';b.onclick=()=>playXO(i);board.appendChild(b)});focusIndex=0;focusGameCell()}
+function playXO(i){if(xoCells[i]||winner())return;xoCells[i]=xoTurn;const w=winner();if(w)$('gameInfo').textContent='الفائز: '+w+' 🎉';else if(xoCells.every(Boolean))$('gameInfo').textContent='تعادل!';else{xoTurn=xoTurn==='X'?'O':'X';$('gameInfo').textContent='دور اللاعب '+xoTurn}drawXO()}
+function winner(){for(const line of [[0,1,2],[3,4,5],[6,7,8],[0,3,6],[1,4,7],[2,5,8],[0,4,8],[2,4,6]])if(xoCells[line[0]]&&xoCells[line[0]]===xoCells[line[1]]&&xoCells[line[1]]===xoCells[line[2]])return xoCells[line[0]];return ''}
+function focusGameCell(){const cells=board.querySelectorAll('button');if(cells.length)cells[Math.min(focusIndex,cells.length-1)].focus()}
+$('memoryOpen').onclick=()=>showGame('memory');$('xoOpen').onclick=()=>showGame('xo');
+$('gameClose').onclick=()=>modal.classList.remove('show');$('gameRestart').onclick=()=>gameMode==='memory'?startMemory():startXO();
+$('addSite').onclick=()=>{const name=prompt('اسم الموقع:');if(!name)return;const url=prompt('رابط الموقع (مثال https://example.com):');if(!url)return;try{const u=new URL(url.startsWith('http')?url:'https://'+url);const a=document.createElement('a');a.className='tile';a.href=u.href;a.target='_blank';a.innerHTML='<span class="logo">🌐</span><strong></strong>';a.querySelector('strong').textContent=name;$('tiles').insertBefore(a,$('addSite'))}catch(e){alert('الرابط غير صحيح')}}
+document.addEventListener('keydown',e=>{
+ if(modal.classList.contains('show')){
+  if(e.key==='Escape'||e.key==='Backspace'){modal.classList.remove('show');return}
+  if(gameMode){const cols=gameMode==='memory'?4:3;const max=board.children.length-1;if(['ArrowRight','ArrowLeft','ArrowUp','ArrowDown'].includes(e.key)){e.preventDefault();if(e.key==='ArrowRight')focusIndex=Math.max(0,focusIndex-1);if(e.key==='ArrowLeft')focusIndex=Math.min(max,focusIndex+1);if(e.key==='ArrowDown')focusIndex=Math.min(max,focusIndex+cols);if(e.key==='ArrowUp')focusIndex=Math.max(0,focusIndex-cols);focusGameCell()}}
+  return;
+ }
+ if(['ArrowRight','ArrowLeft','ArrowUp','ArrowDown'].includes(e.key)){
+  const items=[...document.querySelectorAll('#tiles .tile')];let idx=items.indexOf(document.activeElement);if(idx<0)idx=0;const cols=5;
+  if(e.key==='ArrowRight')idx=Math.max(0,idx-1);if(e.key==='ArrowLeft')idx=Math.min(items.length-1,idx+1);if(e.key==='ArrowDown')idx=Math.min(items.length-1,idx+cols);if(e.key==='ArrowUp')idx=Math.max(0,idx-cols);items[idx]?.focus();e.preventDefault();
+ }
+});
+</script>
+
+</body></html>
